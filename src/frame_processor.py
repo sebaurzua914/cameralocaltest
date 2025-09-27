@@ -21,12 +21,12 @@ class FrameProcessor:
         annotated_frame, num_clientes, client_track_ids = self.zone_manager.get_client_detections(width, height, detections, self.config.CONFIDENCE_THRESHOLD, annotated_frame)
         annotated_frame, num_cajeros, cashier_track_ids = self.zone_manager.get_cashier_detections(width, height, detections, self.config.CONFIDENCE_THRESHOLD, annotated_frame)
 
-        annotated_frame, _, is_cash_register_open = self.cash_register_monitor.update_and_get_status(
+        annotated_frame, _, is_cash_register_open, cash_register_anomaly = self.cash_register_monitor.update_and_get_status(
             annotated_frame, detections, self.config.CONFIDENCE_THRESHOLD
         )
 
         self.transaction_manager.process_frame(
-            detections, num_clientes, num_cajeros, client_track_ids, cashier_track_ids, is_cash_register_open, self.config.CONFIDENCE_THRESHOLD
+            detections, num_clientes, num_cajeros, client_track_ids, cashier_track_ids, is_cash_register_open, self.config.CONFIDENCE_THRESHOLD, cash_register_anomaly
         )
 
         current_time = time()

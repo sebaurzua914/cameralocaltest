@@ -28,7 +28,7 @@ class AppFactory:
         # Update detector with actual camera FPS
         detector = YOLODetector(config.MODEL_PATH, frame_rate=camera.get_fps(), config=config)
         zone_manager = ZoneManager(model_names, config)
-        cash_register_monitor = CashRegisterMonitor(model_names, config.CASH_REGISTER_CLASS_NAME)
+        cash_register_monitor = CashRegisterMonitor(model_names, config.CASH_REGISTER_CLASS_NAME, config)
         annotator = FrameAnnotator(config)
         
         frame_processor = FrameProcessor(

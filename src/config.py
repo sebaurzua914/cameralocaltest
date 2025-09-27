@@ -2,11 +2,11 @@ import os
 
 class Config:
     # General settings
-    USERNAME = "casa1"
+    USERNAME = "casa2"
     PASSWORD = "casa2020"
-    IP = "adminrenni.ddns.net"
+    IP = "renniadmin.ddns.net"
     PORT = "554"
-    CHANNEL = "1"
+    CHANNEL = "3"
     MODEL_PATH = "./models/model_480_80_12n_140825_ncnn_model/"
     CONFIDENCE_THRESHOLD = 0.55
     CAPTURE_INTERVAL = 0.5
@@ -36,7 +36,10 @@ class Config:
     SHOW_ANNOTATIONS = True
 
     # Redis settings
-    REDIS_URL = "redis://default:6XfuHicxU4GSGsKd0v6dkS50hH2YtfqH@redis-12116.c240.us-east-1-3.ec2.redns.redis-cloud.com:12116"
+    REDIS_URL = "redis://default:b6j83vRTYzLGcO9a29z1bPgbhpk7VVTn@redis-15798.c273.us-east-1-2.ec2.redns.redis-cloud.com:15798"
 
     # Frame capture settings
     ENABLE_CAPTURE = False
+    
+    # Anomaly detection settings
+    CASH_REGISTER_OPEN_TIMEOUT_SECONDS = 20.0

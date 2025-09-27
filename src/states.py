@@ -4,11 +4,11 @@ from src.transaction import Transaction
 
 class State(ABC):
     @abstractmethod
-    def handle(self, manager, detections, num_clientes, num_cajeros, client_track_ids, cashier_track_ids, is_cash_register_open, confidence_threshold):
+    def handle(self, manager, detections, num_clientes, num_cajeros, client_track_ids, cashier_track_ids, is_cash_register_open, confidence_threshold, cash_register_anomaly=False):
         pass
 
 class IdleState(State):
-    def handle(self, manager, detections, num_clientes, num_cajeros, client_track_ids, cashier_track_ids, is_cash_register_open, confidence_threshold):
+    def handle(self, manager, detections, num_clientes, num_cajeros, client_track_ids, cashier_track_ids, is_cash_register_open, confidence_threshold, cash_register_anomaly=False):
         current_time = time()
         client_present = num_clientes > 0
         cashier_present = num_cajeros > 0
@@ -53,7 +53,7 @@ class IdleState(State):
 
 
 class TransactionActiveState(State):
-    def handle(self, manager, detections, num_clientes, num_cajeros, client_track_ids, cashier_track_ids, is_cash_register_open, confidence_threshold):
+    def handle(self, manager, detections, num_clientes, num_cajeros, client_track_ids, cashier_track_ids, is_cash_register_open, confidence_threshold, cash_register_anomaly=False):
         current_time = time()
         transaction = manager.current_transaction
 

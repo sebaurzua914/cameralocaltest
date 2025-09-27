@@ -2,11 +2,14 @@ import cv2
 from time import time
 
 class CashRegisterMonitor:
-    def __init__(self, model_names, cash_register_class_name="caja_abierta"):
+    def __init__(self, model_names, cash_register_class_name="caja_abierta", config=None):
         self.model_names = model_names
         self.cash_register_class_name = cash_register_class_name
+        self.config = config
         self.cash_register_open_start_time = None
         self.is_cash_register_open = False
+        self.anomaly_detected = False
+        self.anomaly_notified = False
         self.font = cv2.FONT_HERSHEY_SIMPLEX
         self.font_scale = 0.8
         self.thickness = 2
@@ -25,25 +28,46 @@ class CashRegisterMonitor:
             counter_text = "Clase 'caja_abierta' no encontrada"
             org_counter = (10, 150)
             annotated_frame = cv2.putText(annotated_frame, counter_text, org_counter, self.font, self.font_scale, self.text_color, self.thickness, cv2.LINE_AA)
-            return annotated_frame, self.cash_register_open_start_time, self.is_cash_register_open
+            return annotated_frame, self.cash_register_open_start_time, self.is_cash_register_open, False
 
         detections_cash_register_open = detections[(detections.class_id == self.cash_register_open_class_id) & (detections.confidence > confidence_threshold)]
 
         if len(detections_cash_register_open) > 0:
             if self.cash_register_open_start_time is None:
                 self.cash_register_open_start_time = time()
+                self.anomaly_detected = False
+                self.anomaly_notified = False
             
             elapsed_time = time() - self.cash_register_open_start_time
             minutes = int(elapsed_time // 60)
             seconds = int(elapsed_time % 60)
             counter_text = f"Caja Abierta: {minutes:02d}:{seconds:02d}"
             self.is_cash_register_open = True
+            
+            # Verificar si se ha excedido el tiempo límite para anomalía
+            timeout_seconds = getattr(self.config, 'CASH_REGISTER_OPEN_TIMEOUT_SECONDS', 20.0)
+            if elapsed_time > timeout_seconds and not self.anomaly_detected:
+                self.anomaly_detected = True
+                if not self.anomaly_notified:
+                    print(f"¡ANOMALÍA DETECTADA! Caja registradora abierta por más de {timeout_seconds} segundos ({elapsed_time:.1f}s)")
+                    self.anomaly_notified = True
         else:
             counter_text = "Caja Cerrada"
             self.cash_register_open_start_time = None
             self.is_cash_register_open = False
+            self.anomaly_detected = False
+            self.anomaly_notified = False
 
         #org_counter = (10, 150) # Posición para el texto del contador
         #annotated_frame = cv2.putText(annotated_frame, counter_text, org_counter, self.font, self.font_scale, self.text_color, self.thickness, cv2.LINE_AA)
 
-        return annotated_frame, self.cash_register_open_start_time, self.is_cash_register_open
+        return annotated_frame, self.cash_register_open_start_time, self.is_cash_register_open, self.anomaly_detected
+
+    def get_anomaly_status(self):
+        """Retorna el estado actual de la anomalía"""
+        return self.anomaly_detected
+    
+    def reset_anomaly(self):
+        """Resetea el estado de anomalía"""
+        self.anomaly_detected = False
+        self.anomaly_notified = False

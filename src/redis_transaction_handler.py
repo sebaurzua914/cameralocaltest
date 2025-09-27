@@ -30,3 +30,12 @@ class RedisTransactionHandler:
             #print(f"Transaction log saved to Redis with key: {key}")
         except redis.exceptions.RedisError as e:
             print(f"Error saving transaction log to Redis: {e}")
+
+    def save_anomaly_alert(self, anomaly_data):
+        now = datetime.datetime.now()
+        key = now.strftime("%d:%m:%Y") + ":anomaly_alerts"
+        try:
+            self.redis_client.rpush(key, json.dumps(anomaly_data))
+            print(f"Anomaly alert saved to Redis with key: {key}")
+        except redis.exceptions.RedisError as e:
+            print(f"Error saving anomaly alert to Redis: {e}")

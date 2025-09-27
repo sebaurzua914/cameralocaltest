@@ -83,14 +83,18 @@ class TransactionManager:
         """Add a Redis operation to the queue"""
         self.redis_queue.put((func, args, kwargs))
 
-    def process_frame(self, detections, num_clientes, num_cajeros, client_track_ids, cashier_track_ids, is_cash_register_open, confidence_threshold):
+    def process_frame(self, detections, num_clientes, num_cajeros, client_track_ids, cashier_track_ids, is_cash_register_open, confidence_threshold, cash_register_anomaly=False):
         self.event_manager.update_frame_counter()
         
         if num_clientes > 0 or num_cajeros > 0:
             self.last_activity_time = time.time()
 
+        # Manejar anomalía de caja abierta por mucho tiempo
+        if cash_register_anomaly:
+            self._handle_cash_register_anomaly()
+
         self.event_manager.update_event_last_seen_frames(detections, confidence_threshold, is_cash_register_open)
-        self.current_state.handle(self, detections, num_clientes, num_cajeros, client_track_ids, cashier_track_ids, is_cash_register_open, confidence_threshold)
+        self.current_state.handle(self, detections, num_clientes, num_cajeros, client_track_ids, cashier_track_ids, is_cash_register_open, confidence_threshold, cash_register_anomaly)
         self.event_manager.update_events_active_in_previous_frame(detections, confidence_threshold)
 
     def finalize_transaction(self, reason):
@@ -171,6 +175,25 @@ class TransactionManager:
             self._queue_redis_operation(self.redis_handler.save_log, log_data)
         except Exception as e:
             print(f"Error processing transaction data: {e}")
+
+    def _handle_cash_register_anomaly(self):
+        """Maneja la anomalía de caja registradora abierta por mucho tiempo"""
+        current_time = time.time()
+        
+        # Crear log de anomalía
+        anomaly_log = {
+            "Tipo": "Anomalía Caja Abierta",
+            "Descripcion": f"Caja registradora abierta por más de {self.config.CASH_REGISTER_OPEN_TIMEOUT_SECONDS} segundos",
+            "Timestamp": time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(current_time)),
+            "Estado_Transaccion": self.current_state.__class__.__name__,
+            "Cliente_ID": self.current_transaction.client_id if self.current_transaction else "N/A",
+            "Cajero_ID": self.current_transaction.cashier_id if self.current_transaction else "N/A",
+            "Severidad": "ALTA"
+        }
+        
+        # Convertir valores numéricos y guardar en Redis
+        anomaly_log = convert_numerical_values_to_float(anomaly_log)
+        self._queue_redis_operation(self.redis_handler.save_anomaly_alert, anomaly_log)
 
     def get_transaction_status_text(self):
         if self.current_transaction:
