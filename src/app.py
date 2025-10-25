@@ -66,7 +66,7 @@ class CajeroClienteApp:
                 
                 annotated_frame = self.frame_processor.process_frame(frame, self.camera)
              
-                self.annotator.show_frame('DETECCION CLIENTE - CAJERO', annotated_frame)
+               # self.annotator.show_frame('DETECCION CLIENTE - CAJERO', annotated_frame)
                 
                 # Control playback speed for videos
                 if self.camera.use_video_file:

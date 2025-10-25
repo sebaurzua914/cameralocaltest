@@ -4,7 +4,7 @@ class Config:
     # General settings
     USERNAME = "casa2"
     PASSWORD = "casa2020"
-    IP = "renniadmin.ddns.net"
+    IP = "192.168.1.83"
     PORT = "554"
     CHANNEL = "3"
     MODEL_PATH = "./models/model_480_80_12n_140825_ncnn_model/"
