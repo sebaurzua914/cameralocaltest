@@ -35,8 +35,15 @@ class Config:
     # Display settings from environment variables
     SHOW_ANNOTATIONS = True
 
-    # Redis settings
-    REDIS_URL = "redis://default:b6j83vRTYzLGcO9a29z1bPgbhpk7VVTn@redis-15798.c273.us-east-1-2.ec2.redns.redis-cloud.com:15798"
+    # API settings (reemplaza Redis)
+    # IMPORTANTE: Cambia esta URL a la dirección de tu servidor IIS
+    # Formato: http://tu-servidor.com/api/camera
+    # Ejemplo local: http://localhost/KorexCameraApi/api/camera
+    # Ejemplo VPS: http://192.168.1.100/KorexCameraApi/api/camera
+    REDIS_URL = "http://localhost/KorexCameraApi/api/camera"  # CAMBIA ESTO A TU URL
+
+    # Configuración antigua de Redis (comentada para referencia)
+    # REDIS_URL = "redis://default:b6j83vRTYzLGcO9a29z1bPgbhpk7VVTn@redis-15798.c273.us-east-1-2.ec2.redns.redis-cloud.com:15798"
 
     # Frame capture settings
     ENABLE_CAPTURE = False

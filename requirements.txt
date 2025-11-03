@@ -3,7 +3,7 @@ opencv-python
 ultralytics==8.3.170
 supervision[tracker]
 numpy
-redis
+requests  # Reemplaza redis para conexión HTTP a API
 flatbuffers
 humanfriendly
 ncnn==1.0.20250503

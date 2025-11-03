@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Este es el archivo packages.config que necesita tu proyecto ASP.NET MVC
+Usa ADO.NET sin Entity Framework
+Compatible con .NET Framework 4.7.2
+Cópialo a la raíz de tu proyecto Visual Studio
+-->
+<packages>
+  <!-- Web API Core -->
+  <package id="Microsoft.AspNet.WebApi" version="5.2.9" targetFramework="net472" />
+  <package id="Microsoft.AspNet.WebApi.Client" version="5.2.9" targetFramework="net472" />
+  <package id="Microsoft.AspNet.WebApi.Core" version="5.2.9" targetFramework="net472" />
+  <package id="Microsoft.AspNet.WebApi.WebHost" version="5.2.9" targetFramework="net472" />
+
+  <!-- CORS Support -->
+  <package id="Microsoft.AspNet.Cors" version="5.2.9" targetFramework="net472" />
+  <package id="Microsoft.AspNet.WebApi.Cors" version="5.2.9" targetFramework="net472" />
+
+  <!-- JSON Serialization -->
+  <package id="Newtonsoft.Json" version="13.0.3" targetFramework="net472" />
+
+  <!-- Compiler Platform -->
+  <package id="Microsoft.CodeDom.Providers.DotNetCompilerPlatform" version="2.0.1" targetFramework="net472" />
+</packages>
+
+<!--
+NOTA: Este proyecto NO usa Entity Framework, utiliza ADO.NET directo.
+NO instales EntityFramework - no es necesario y solo agregará dependencias innecesarias.
+
+Para instalar estos paquetes en Visual Studio:
+1. Abre la Consola del Administrador de paquetes (Tools > NuGet Package Manager > Package Manager Console)
+2. Ejecuta: Update-Package -reinstall
+
+O simplemente copia este archivo a la raíz del proyecto y Visual Studio restaurará los paquetes automáticamente.
+-->
