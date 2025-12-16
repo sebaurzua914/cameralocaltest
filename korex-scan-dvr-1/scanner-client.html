@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escáner de Red - Buscar DVR</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #e0e0e0;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results {
+            display: none;
+        }
+
+        .info-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .device-grid {
+            display: grid;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .device-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+
+        .device-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .device-card.dvr {
+            border-color: #28a745;
+            background: #f0fff4;
+        }
+
+        .device-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .device-ip {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-dvr {
+            background: #28a745;
+            color: white;
+        }
+
+        .badge-device {
+            background: #6c757d;
+            color: white;
+        }
+
+        .ports {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .port {
+            background: #667eea;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .device-type {
+            margin-top: 10px;
+            color: #666;
+            font-style: italic;
+        }
+
+        .ip-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .ip-item {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .ip-item:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid #dc3545;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            min-width: 150px;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Escáner de Red Local</h1>
+        <p class="subtitle">Encuentra tu DVR en la red local</p>
+
+        <div class="buttons">
+            <button class="btn-primary" onclick="showInterfaces()">
+                Ver Interfaces de Red
+            </button>
+            <button class="btn-primary" onclick="scanNetwork()">
+                Escanear Todas las Redes
+            </button>
+            <button class="btn-primary" onclick="findDVR()">
+                Buscar DVR en Todas las Redes
+            </button>
+            <button class="btn-secondary" onclick="clearResults()">
+                Limpiar Resultados
+            </button>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p id="loadingText">Escaneando la red, por favor espera...</p>
+        </div>
+
+        <div class="results" id="results"></div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api';
+
+        async function showInterfaces() {
+            showLoading('Detectando interfaces de red...');
+            hideResults();
+
+            try {
+                const response = await fetch(`${API_URL}/network-interfaces`);
+                const data = await response.json();
+
+                hideLoading();
+                displayInterfaces(data);
+            } catch (error) {
+                hideLoading();
+                showError('Error al detectar interfaces: ' + error.message);
+            }
+        }
+
+        async function scanNetwork() {
+            showLoading('Escaneando TODAS las interfaces de red...<br><small>Este proceso puede tomar varios minutos</small>');
+            hideResults();
+
+            try {
+                const response = await fetch(`${API_URL}/scan-network`);
+                const data = await response.json();
+
+                hideLoading();
+                displayNetworkResults(data);
+            } catch (error) {
+                hideLoading();
+                showError('Error al escanear la red: ' + error.message);
+            }
+        }
+
+        async function findDVR() {
+            showLoading('Buscando dispositivos DVR en TODAS las interfaces de red...<br><small>Este proceso puede tomar varios minutos</small>');
+            hideResults();
+
+            try {
+                const response = await fetch(`${API_URL}/find-dvr`);
+                const data = await response.json();
+
+                hideLoading();
+                displayDVRResults(data);
+            } catch (error) {
+                hideLoading();
+                showError('Error al buscar DVR: ' + error.message);
+            }
+        }
+
+        async function scanPorts(ip) {
+            showLoading(`Escaneando puertos de ${ip}...`);
+
+            try {
+                const response = await fetch(`${API_URL}/scan-ports`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ ip })
+                });
+                const data = await response.json();
+
+                hideLoading();
+                displayPortResults(data);
+            } catch (error) {
+                hideLoading();
+                showError('Error al escanear puertos: ' + error.message);
+            }
+        }
+
+        function displayInterfaces(data) {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.style.display = 'block';
+
+            let html = `
+                <div class="info-box">
+                    <h3>🌐 Interfaces de Red Detectadas: ${data.totalInterfaces}</h3>
+                </div>
+                <div class="device-grid">
+            `;
+
+            data.interfaces.forEach((iface, index) => {
+                html += `
+                    <div class="device-card">
+                        <div class="device-header">
+                            <div class="device-ip">${iface.interfaceName}</div>
+                            <span class="badge badge-device">Interfaz ${index + 1}</span>
+                        </div>
+                        <div style="margin-top: 10px;">
+                            <strong>IP Local:</strong> ${iface.ip}<br>
+                            <strong>Subred:</strong> ${iface.subnet}.x<br>
+                            <strong>Máscara:</strong> ${iface.netmask}
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `
+                </div>
+                <div class="info-box" style="margin-top: 20px; background: #e7f3ff; border-left-color: #2196F3;">
+                    <strong>ℹ️ Información:</strong><br>
+                    El escáner buscará en TODAS estas interfaces cuando ejecutes un escaneo completo.
+                </div>
+            `;
+
+            resultsDiv.innerHTML = html;
+        }
+
+        function displayNetworkResults(data) {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.style.display = 'block';
+
+            let html = `
+                <div class="info-box">
+                    <h3>🌐 Resultado del Escaneo Completo</h3>
+                    <strong>Interfaces escaneadas:</strong> ${data.totalInterfaces}<br>
+                    <strong>Total IPs activas encontradas:</strong> ${data.totalActiveIPs}
+                </div>
+                <div class="stats">
+                    <div class="stat-box">
+                        <div class="stat-number">${data.totalInterfaces}</div>
+                        <div class="stat-label">Interfaces</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number">${data.totalActiveIPs}</div>
+                        <div class="stat-label">IPs Activas</div>
+                    </div>
+                </div>
+            `;
+
+            // Mostrar resultados por interfaz
+            data.interfaces.forEach((iface, index) => {
+                html += `
+                    <div class="device-card" style="margin-top: 20px;">
+                        <div class="device-header">
+                            <div class="device-ip">${iface.interfaceName}</div>
+                            <span class="badge badge-device">
+                                ${iface.activeIPs.length} IPs activas
+                            </span>
+                        </div>
+                        <div style="margin: 10px 0;">
+                            <strong>IP Local:</strong> ${iface.localIP}<br>
+                            <strong>Subred:</strong> ${iface.subnet}.x
+                        </div>
+                        <h4>Dispositivos encontrados (Click para escanear puertos):</h4>
+                        <div class="ip-list">
+                `;
+
+                if (iface.activeIPs.length > 0) {
+                    iface.activeIPs.forEach(ip => {
+                        html += `<div class="ip-item" onclick="scanPorts('${ip}')">${ip}</div>`;
+                    });
+                } else {
+                    html += '<p style="padding: 10px;">No se encontraron dispositivos activos</p>';
+                }
+
+                html += `
+                        </div>
+                    </div>
+                `;
+            });
+
+            resultsDiv.innerHTML = html;
+        }
+
+        function displayPortResults(data) {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.style.display = 'block';
+
+            let html = `
+                <div class="device-grid">
+                    <div class="device-card ${data.isDVR ? 'dvr' : ''}">
+                        <div class="device-header">
+                            <div class="device-ip">${data.ip}</div>
+                            <span class="badge ${data.isDVR ? 'badge-dvr' : 'badge-device'}">
+                                ${data.isDVR ? '📹 DVR DETECTADO' : '🖥️ Dispositivo'}
+                            </span>
+                        </div>
+                        ${data.probableType ? `<div class="device-type">${data.probableType}</div>` : ''}
+                        <div><strong>Puertos Abiertos:</strong></div>
+                        <div class="ports">
+            `;
+
+            if (data.openPorts.length > 0) {
+                data.openPorts.forEach(port => {
+                    html += `<span class="port">Puerto ${port}</span>`;
+                });
+            } else {
+                html += '<span>No se encontraron puertos abiertos</span>';
+            }
+
+            html += `
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            if (data.isDVR) {
+                html += `
+                    <div class="info-box" style="margin-top: 20px; border-left-color: #28a745;">
+                        <strong>✅ DVR Encontrado!</strong><br>
+                        Puedes intentar acceder a través de:<br>
+                `;
+                data.openPorts.forEach(port => {
+                    html += `<a href="http://${data.ip}:${port}" target="_blank">http://${data.ip}:${port}</a><br>`;
+                });
+                html += '</div>';
+            }
+
+            resultsDiv.innerHTML = html;
+        }
+
+        function displayDVRResults(data) {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.style.display = 'block';
+
+            let html = `
+                <div class="info-box">
+                    <h3>🔍 Resultado de Búsqueda de DVR</h3>
+                    <strong>Interfaces escaneadas:</strong> ${data.totalInterfaces}<br>
+                    <strong>Total IPs activas:</strong> ${data.totalActiveIPs}<br>
+                    <strong>DVRs encontrados:</strong> ${data.totalDVRsFound}
+                </div>
+            `;
+
+            // Mostrar resumen por interfaz
+            if (data.interfaceResults && data.interfaceResults.length > 0) {
+                html += `
+                    <h3>📊 Resumen por Interfaz:</h3>
+                    <div class="device-grid">
+                `;
+                
+                data.interfaceResults.forEach(iface => {
+                    html += `
+                        <div class="device-card ${iface.dvrCount > 0 ? 'dvr' : ''}">
+                            <div class="device-header">
+                                <div class="device-ip">${iface.interfaceName}</div>
+                                <span class="badge ${iface.dvrCount > 0 ? 'badge-dvr' : 'badge-device'}">
+                                    ${iface.dvrCount} DVR(s)
+                                </span>
+                            </div>
+                            <div style="margin-top: 10px;">
+                                <strong>IP:</strong> ${iface.localIP}<br>
+                                <strong>Subred:</strong> ${iface.subnet}.x<br>
+                                <strong>IPs activas:</strong> ${iface.activeIPs}<br>
+                                <strong>Dispositivos encontrados:</strong> ${iface.devicesFound}
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += '</div>';
+            }
+
+            html += `
+                <div class="stats">
+                    <div class="stat-box">
+                        <div class="stat-number">${data.totalActiveIPs}</div>
+                        <div class="stat-label">IPs Activas</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number">${data.devicesWithOpenPorts}</div>
+                        <div class="stat-label">Con Puertos Abiertos</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number">${data.totalDVRsFound}</div>
+                        <div class="stat-label">DVRs Detectados</div>
+                    </div>
+                </div>
+                <h3>📹 Dispositivos Encontrados:</h3>
+                <div class="device-grid">
+            `;
+
+            if (data.devices.length === 0) {
+                html += '<p>No se encontraron dispositivos con puertos abiertos.</p>';
+            } else {
+                data.devices.forEach(device => {
+                    html += `
+                        <div class="device-card ${device.isDVR ? 'dvr' : ''}">
+                            <div class="device-header">
+                                <div class="device-ip">${device.ip}</div>
+                                <span class="badge ${device.isDVR ? 'badge-dvr' : 'badge-device'}">
+                                    ${device.isDVR ? '📹 DVR' : '🖥️ Dispositivo'}
+                                </span>
+                            </div>
+                            ${device.interface ? `<div style="margin: 5px 0; color: #666;"><strong>Interfaz:</strong> ${device.interface}</div>` : ''}
+                            ${device.probableType ? `<div class="device-type">${device.probableType}</div>` : ''}
+                            <div><strong>Puertos Abiertos:</strong></div>
+                            <div class="ports">
+                    `;
+
+                    device.openPorts.forEach(port => {
+                        html += `<span class="port">Puerto ${port}</span>`;
+                    });
+
+                    html += '</div>';
+
+                    if (device.isDVR) {
+                        html += '<div style="margin-top: 15px;"><strong>Enlaces de acceso:</strong><br>';
+                        device.openPorts.forEach(port => {
+                            html += `<a href="http://${device.ip}:${port}" target="_blank">http://${device.ip}:${port}</a><br>`;
+                        });
+                        html += '</div>';
+                    }
+
+                    html += '</div>';
+                });
+            }
+
+            html += '</div>';
+            resultsDiv.innerHTML = html;
+        }
+
+        function showLoading(message) {
+            const loadingDiv = document.getElementById('loading');
+            const loadingText = document.getElementById('loadingText');
+            loadingText.innerHTML = message;
+            loadingDiv.style.display = 'block';
+            
+            // Deshabilitar botones
+            document.querySelectorAll('button').forEach(btn => btn.disabled = true);
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+            
+            // Habilitar botones
+            document.querySelectorAll('button').forEach(btn => btn.disabled = false);
+        }
+
+        function hideResults() {
+            document.getElementById('results').style.display = 'none';
+        }
+
+        function showError(message) {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.style.display = 'block';
+            resultsDiv.innerHTML = `<div class="error">${message}</div>`;
+        }
+
+        function clearResults() {
+            hideResults();
+            document.getElementById('results').innerHTML = '';
+        }
+    </script>
+</body>
+</html>

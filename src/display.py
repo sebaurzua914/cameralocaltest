@@ -54,7 +54,21 @@ class FrameAnnotator:
         return frame
 
     def show_frame(self, window_name, frame):
+        # Resize the frame to fit the screen if it's too large
+        height, width = frame.shape[:2]
+        max_height = 800  # Adjust this value based on your screen resolution
+        
+        if height > max_height:
+            scale = max_height / float(height)
+            frame = cv2.resize(frame, (int(width * scale), int(height * scale)))
+        
+        # Create a named window and set its position
+        cv2.namedWindow(window_name, cv2.WINDOW_NORMAL)
+        cv2.moveWindow(window_name, 100, 100)  # Position the window
         cv2.imshow(window_name, frame)
+        
+        # Add a small delay to allow the window to update
+        key = cv2.waitKey(1) & 0xFF
 
     def draw_text(self, frame, text, org, font_scale=0.8, thickness=2, color=(255, 255, 255)):
         return cv2.putText(frame, text, org, self.font, font_scale, color, thickness, cv2.LINE_AA)

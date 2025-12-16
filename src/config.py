@@ -2,12 +2,12 @@ import os
 
 class Config:
     # General settings
-    USERNAME = "casa2"
+    USERNAME = "casa1"
     PASSWORD = "casa2020"
-    IP = "192.168.1.83"
+    IP = "191.114.48.53"
     PORT = "554"
-    CHANNEL = "3"
-    MODEL_PATH = "./models/model_480_80_12n_140825_ncnn_model/"
+    CHANNEL = "1"
+    MODEL_PATH = "models/best_ncnn_model"
     CONFIDENCE_THRESHOLD = 0.55
     CAPTURE_INTERVAL = 0.5
     CAPTURE_DIR = "capture"
@@ -30,7 +30,7 @@ class Config:
 
     # Video source
     USE_VIDEO_FILE_FOR_CAMERA = False
-    VIDEO_FILE_PATH = None #"videos/completas/Renni_ch1_main_20250709170000_20250709171816.mp4" #None
+    VIDEO_FILE_PATH = None #"/Users/admin/Desktop/COREX/korex/camera-renni-v2/Renni_ch1_main_20250709142458_20250709150000 (online-video-cutter.com).mp4"
 
     # Display settings from environment variables
     SHOW_ANNOTATIONS = True
@@ -40,7 +40,7 @@ class Config:
     # Formato: http://tu-servidor.com/api/camera
     # Ejemplo local: http://localhost/KorexCameraApi/api/camera
     # Ejemplo VPS: http://192.168.1.100/KorexCameraApi/api/camera
-    REDIS_URL = "http://localhost/KorexCameraApi/api/camera"  # CAMBIA ESTO A TU URL
+    REDIS_URL = "http://cloud.korex.cl"
 
     # Configuración antigua de Redis (comentada para referencia)
     # REDIS_URL = "redis://default:b6j83vRTYzLGcO9a29z1bPgbhpk7VVTn@redis-15798.c273.us-east-1-2.ec2.redns.redis-cloud.com:15798"

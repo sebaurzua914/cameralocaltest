@@ -1,0 +1,31 @@
+{
+  "name": "network-dvr-scanner",
+  "version": "1.0.0",
+  "description": "Escáner de red local para encontrar dispositivos DVR",
+  "main": "network-scanner.js",
+  "scripts": {
+    "start": "node network-scanner.js",
+    "dev": "nodemon network-scanner.js",
+    "cli": "node cli-scanner.js",
+    "standalone": "node standalone-scanner.js",
+    "interfaces": "node standalone-scanner.js interfaces",
+    "find": "node standalone-scanner.js find",
+    "scan": "node cli-scanner.js scan",
+    "help": "node cli-scanner.js help"
+  },
+  "keywords": [
+    "network",
+    "scanner",
+    "dvr",
+    "port-scanner"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}
